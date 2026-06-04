@@ -1,0 +1,48 @@
+# Local OS/runtime noise
+.DS_Store
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local environments
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Data, generated reports, and trained artifacts
+data/
+reports/
+models/
+
+# Tabular/data products
+*.csv
+*.parquet
+*.tsv
+*.fits
+*.h5
+*.hdf5
+*.npy
+*.npz
+
+# Images and rendered media
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.tif
+*.tiff
+*.svg
+
+# Binary/model/archive artifacts
+*.pkl
+*.joblib
+*.onnx
+*.pt
+*.pth
+*.zip
+*.tar
+*.tar.gz
+*.tgz

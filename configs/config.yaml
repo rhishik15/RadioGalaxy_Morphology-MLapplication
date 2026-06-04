@@ -1,0 +1,256 @@
+project:
+  name: rare_radio_morphology_lotss_dr3
+  random_seed: 42
+
+paths:
+  raw_catalogs_dir: data/raw/catalogs
+  raw_labels_dir: data/raw/labels
+  interim_dir: data/interim
+  fits_cutouts_dir: data/cutouts/fits
+  png_cutouts_dir: data/cutouts/png
+  processed_dir: data/processed
+  models_dir: models
+  parsing_reports_dir: reports/parsing
+  matching_reports_dir: reports/matching
+  metrics_reports_dir: reports/metrics
+  candidate_rankings_dir: reports/candidate_rankings
+  contact_sheets_dir: reports/contact_sheets
+
+labels:
+  allowed_family_labels:
+    - MISC1
+    - MISC2_ORC
+    - GDDRG
+    - WINGED_CANDIDATE
+    - WINGED_CONFIRMED
+    - NAT
+    - WAT
+    - BACKGROUND
+  allowed_files:
+    - misc1.txt
+    - misc2.txt
+    - gddrg.txt
+    - wingedc.txt
+    - wingedt.txt
+    - final_table3_bt.txt
+  excluded_files:
+    - FRI
+    - FRII
+    - HYBRID
+  parsed_output: data/interim/rare_morphology_labels.parquet
+  parsing_report: reports/parsing/label_parsing_summary.yaml
+  rare_label_store: data/interim/rare_label_store.parquet
+  rare_label_counts: reports/parsing/rare_label_counts.csv
+  parsed_sources:
+    misc1:
+      source_file: misc1.txt
+      parsed_output: data/interim/parsed_misc1.parquet
+      bad_rows: reports/parsing/bad_rows_misc1.csv
+    misc2:
+      source_file: misc2.txt
+      parsed_output: data/interim/parsed_misc2.parquet
+      bad_rows: reports/parsing/bad_rows_misc2.csv
+    gddrg:
+      source_file: gddrg.txt
+      parsed_output: data/interim/parsed_gddrg.parquet
+      bad_rows: reports/parsing/bad_rows_gddrg.csv
+    wingedc:
+      source_file: wingedc.txt
+      parsed_output: data/interim/parsed_wingedc.parquet
+      bad_rows: reports/parsing/bad_rows_wingedc.csv
+    wingedt:
+      source_file: wingedt.txt
+      parsed_output: data/interim/parsed_wingedt.parquet
+      bad_rows: reports/parsing/bad_rows_wingedt.csv
+    bent_tail:
+      source_file: final_table3_bt.txt
+      parsed_output: data/interim/parsed_bent_tail.parquet
+      bad_rows: reports/parsing/bad_rows_bent_tail.csv
+
+label_files:
+  allowed_files:
+    - misc1.txt
+    - misc2.txt
+    - gddrg.txt
+    - wingedc.txt
+    - wingedt.txt
+    - final_table3_bt.txt
+  excluded_files:
+    - FRI
+    - FRII
+    - HYBRID
+
+catalog:
+  lotss_dr3_catalog: data/raw/catalogs/LoTSS_DR3_v1.0.srl.fits
+  prepared_catalog: data/interim/lotss_dr3_catalog_prepared.parquet
+  dr3_candidates: data/interim/dr3_candidates.parquet
+  dr3_candidate_summary: reports/matching/dr3_candidate_summary.csv
+  feature_quality_summary: reports/catalog/feature_quality_summary.csv
+  chunk_size: 100000
+  max_rows: null
+  id_column: source_name
+  ra_column: ra_deg
+  dec_column: dec_deg
+
+catalog_filters:
+  snr_min: 10.0
+  flux_ratio_min: 1.2
+  major_axis_min: 15.0
+  axis_ratio_min: 1.2
+  exclude_s_code: S
+  chunk_size: 100000
+  max_rows: null
+
+matching:
+  radius_arcsec: 5.0
+  output: data/interim/label_catalog_matches.parquet
+  report: reports/matching/matching_summary.yaml
+  matched_rare_labels: data/interim/matched_rare_labels.parquet
+  match_summary: reports/matching/match_summary.csv
+  match_distance_histogram: reports/matching/match_distance_histogram.png
+  unmatched_rare_labels: reports/matching/unmatched_rare_labels.csv
+
+cutouts:
+  download_url_template: "https://lofar-surveys.org/dr3-cutout.fits?pos={ra_deg}%20{dec_deg}&size={scale_arcmin}"
+  dr3_download_url_template: "https://lofar-surveys.org/dr3-cutout.fits?pos={ra_deg}%20{dec_deg}&size={scale_arcmin}"
+  dr2_download_url_template: "https://lofar-surveys.org/dr2-cutout.fits?pos={ra_deg}%20{dec_deg}&size={scale_arcmin}"
+  rare_source_mode: all_labels
+  rare_primary_release: DR2
+  rare_fallback_release: null
+  background_release: DR3
+  scale_arcmin: 6.0
+  min_scale_arcmin: 4.0
+  max_scale_arcmin: 10.0
+  adaptive_scale: true
+  image_size_model: 224
+  image_size_hd: 768
+  image_size_preview: 256
+  percentile_vmin: 1
+  percentile_vmax: 99.7
+  stretch: asinh
+  asinh_a: 0.1
+  cmap: gray
+  save_fits: true
+  save_png_model: true
+  save_png_hd: true
+  save_png_preview: true
+  
+  download_timeout_seconds: 60
+  user_agent: rare-radio-morphology-lotss-dr3/0.1
+  fits_dir: data/cutouts/fits
+  png_model_dir: data/cutouts/png
+  png_hd_dir: data/cutouts/png_hd
+  png_preview_dir: data/cutouts/png_preview
+  download_manifest: reports/cutouts/download_manifest.csv
+  bad_fits_files: reports/cutouts/bad_fits_files.csv
+  missing_cutouts: reports/cutouts/missing_cutouts.csv
+  render_manifest: reports/cutouts/render_manifest.csv
+  cutout_quality_summary: reports/cutouts/cutout_quality_summary.csv
+  excluded_training_manifest: reports/cutouts/excluded_from_training_manifest.csv
+  training_manifest_quality_summary: reports/cutouts/training_manifest_quality_summary.csv
+
+training:
+  features_path: data/processed/training_features.parquet
+  labels_path: data/interim/label_catalog_matches.parquet
+  rare_training_manifest: data/processed/rare_training_manifest.parquet
+  image_embeddings: data/processed/image_embeddings.parquet
+  image_embedding_failures: reports/metrics/image_embedding_failures.csv
+  image_embedding_summary: reports/metrics/image_embedding_summary.csv
+  image_embedding_model: resnet18
+  image_embedding_pretrained: true
+  image_embedding_batch_size: 32
+  image_embedding_device: auto
+  image_binary_model: models/image_embedding_rare_vs_background.pkl
+  image_family_model: models/image_embedding_family_classifier.pkl
+  image_binary_report: reports/metrics/image_binary_classification_report.json
+  image_family_report: reports/metrics/image_family_classification_report.json
+  image_binary_predictions: reports/metrics/image_binary_predictions.csv
+  image_family_predictions: reports/metrics/image_family_predictions.csv
+  image_binary_confusion_matrix: reports/metrics/image_binary_confusion_matrix.png
+  image_family_confusion_matrix: reports/metrics/image_family_confusion_matrix.png
+  hybrid_binary_model: models/hybrid_rare_vs_background.pkl
+  hybrid_family_model: models/hybrid_family_classifier.pkl
+  hybrid_label_encoder: models/hybrid_label_encoder.pkl
+  hybrid_feature_columns: models/hybrid_feature_columns.json
+  hybrid_binary_report: reports/metrics/hybrid_binary_classification_report.json
+  hybrid_family_report: reports/metrics/hybrid_family_classification_report.json
+  hybrid_binary_predictions: reports/metrics/hybrid_binary_predictions.csv
+  hybrid_family_predictions: reports/metrics/hybrid_family_predictions.csv
+  hybrid_binary_confusion_matrix: reports/metrics/hybrid_binary_confusion_matrix.png
+  hybrid_family_confusion_matrix: reports/metrics/hybrid_family_confusion_matrix.png
+  hybrid_feature_importance: reports/metrics/hybrid_feature_importance.csv
+  tabular_binary_model: models/tabular_rare_vs_background.pkl
+  tabular_family_model: models/tabular_family_classifier.pkl
+  tabular_binary_report: reports/metrics/tabular_binary_classification_report.json
+  tabular_family_report: reports/metrics/tabular_family_classification_report.json
+  tabular_binary_predictions: reports/metrics/tabular_binary_predictions.csv
+  tabular_family_predictions: reports/metrics/tabular_family_predictions.csv
+  tabular_binary_confusion_matrix: reports/metrics/tabular_binary_confusion_matrix.png
+  tabular_family_confusion_matrix: reports/metrics/tabular_family_confusion_matrix.png
+  tabular_feature_importance: reports/metrics/tabular_feature_importance.csv
+  model_path: models/rare_morphology_xgboost.json
+  metrics_path: reports/metrics/baseline_metrics.yaml
+  test_fraction: 0.2
+  test_size: 0.2
+  xgboost:
+    n_estimators: 300
+    max_depth: 4
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+
+background:
+  exclude_radius_arcsec: 30.0
+  max_background: 10000
+  quantile_bins: 5
+  output: data/interim/background_candidates.parquet
+  summary: reports/metrics/background_sampling_summary.csv
+
+inference:
+  candidates_path: data/interim/dr3_candidates.parquet
+  image_embeddings: data/processed/image_embeddings.parquet
+  scored_candidates_output: reports/candidate_rankings/dr3_scored_candidates.parquet
+  scored_candidates_csv: null
+  rankings_output: reports/candidate_rankings/dr3_rare_candidates.parquet
+  rankings_csv: reports/candidate_rankings/dr3_rare_candidates.csv
+  ranking_mode: weighted_family_review
+  top_k_total: 1000
+  top_k_per_family: 100
+  include_background_in_rankings: false
+  review_total: 1000
+  review_min_per_family: 100
+  review_max_per_family: 300
+  review_families:
+    - MISC1
+    - MISC2_ORC
+    - GDDRG
+    - WINGED_CANDIDATE
+    - WINGED_CONFIRMED
+    - NAT
+    - WAT
+  family_score_rule: p_rare_x_p_family
+  score_column: p_rare
+  candidate_cutout_manifest: data/interim/dr3_ranked_candidate_cutout_manifest.parquet
+  candidate_fits_dir: data/cutouts/candidates/fits
+  candidate_png_model_dir: data/cutouts/candidates/png
+  candidate_png_hd_dir: data/cutouts/candidates/png_hd
+  candidate_png_preview_dir: data/cutouts/candidates/png_preview
+  candidate_download_manifest: reports/candidate_rankings/candidate_download_manifest.csv
+  candidate_bad_fits_files: reports/candidate_rankings/candidate_bad_fits_files.csv
+  candidate_render_manifest: reports/candidate_rankings/candidate_render_manifest.csv
+  candidate_missing_cutouts: reports/candidate_rankings/candidate_missing_cutouts.csv
+  candidate_inspection_manifest: reports/candidate_rankings/dr3_ranked_candidate_inspection_manifest.csv
+  candidate_contact_sheet: reports/contact_sheets/dr3_ranked_candidate_contact_sheet.png
+  candidate_contact_sheets_dir: reports/contact_sheets/dr3_weighted_review
+  review_template_csv: reports/candidate_rankings/dr3_human_review_template.csv
+  review_summary_csv: reports/candidate_rankings/dr3_weighted_review_summary.csv
+  review_input_csv: reports/candidate_rankings/dr3_human_review_completed.csv
+  review_ingested_rare_output: data/processed/human_verified_dr3_rare.parquet
+  review_hard_background_output: data/processed/human_rejected_dr3_hard_background.parquet
+  review_uncertain_output: reports/candidate_rankings/dr3_human_review_uncertain.csv
+  review_ingestion_summary: reports/candidate_rankings/dr3_human_review_ingestion_summary.csv
+
+reporting:
+  contact_sheet_output: reports/contact_sheets/top_candidates.png
+  contact_sheet_columns: 5
+  contact_sheet_thumb_px: 224

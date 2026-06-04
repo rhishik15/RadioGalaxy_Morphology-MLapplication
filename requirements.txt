@@ -1,0 +1,13 @@
+pandas
+numpy
+astropy
+scikit-learn
+xgboost
+pyarrow
+pillow
+matplotlib
+tqdm
+pyyaml
+requests
+torch
+torchvision
